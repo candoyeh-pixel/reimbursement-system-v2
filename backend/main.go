@@ -28,13 +28,17 @@ func main() {
 	// Initialize Storage
 	api.InitStorage("./uploads")
 
-	app := fiber.New()
+	app := fiber.New(fiber.Config{
+		ReadBufferSize:  32768,
+		WriteBufferSize: 32768,
+	})
 
 	// Middleware
 	app.Use(logger.New())
 	app.Use(cors.New(cors.Config{
 		AllowOrigins:     "http://localhost:5173", // Standard SvelteKit dev port
 		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
+		AllowMethods:     "GET,POST,HEAD,PUT,DELETE,PATCH",
 		AllowCredentials: true,
 	}))
 
@@ -62,6 +66,7 @@ func main() {
 	apiGroup.Get("/claims", api.GetClaims)
 	apiGroup.Get("/claims/:id", api.GetClaim)
 	apiGroup.Post("/claims", api.CreateClaim)
+	apiGroup.Delete("/claims/:id", api.DeleteClaim)
 	apiGroup.Patch("/claims/:id/status", api.UpdateClaimStatus)
 	apiGroup.Get("/dashboard/stats", api.GetDashboardStats)
 

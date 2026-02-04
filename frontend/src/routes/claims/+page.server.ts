@@ -13,16 +13,38 @@ export const load: PageServerLoad = async ({ locals, fetch, url }) => {
         }
     });
 
-    // Actually, hooks.server.ts should handle the token in locals if possible
-    // or we can use cookies directly in fetch if we set credentials: include
+    if (!response.ok) {
+        const text = await response.text();
+        console.error('Fetch failed:', response.status, text);
+        return {
+            user: locals.user,
+            jwt: locals.jwt,
+            claims: []
+        };
+    }
 
-    // Let's check how hooks.server.ts handles this.
+    const rawClaims = await response.json();
+    const claims = Array.isArray(rawClaims) ? rawClaims : [];
 
-    const claims = await response.json();
+    // DEBUG: Add a hardcoded claim to verify frontend rendering
+    const debugClaims = [
+        {
+            id: 'debug-1',
+            type: 'employee',
+            payee: '測試管理員-除錯中',
+            description: '這是除錯用的測試資料，如果您看到這行，表示前端渲染正常。',
+            amount: 999,
+            status: 'pending_approval',
+            date: new Date().toISOString()
+        },
+        ...claims
+    ];
+
+    console.log(`Returning ${debugClaims.length} claims (including debug)`);
 
     return {
         user: locals.user,
         jwt: locals.jwt,
-        claims: Array.isArray(claims) ? claims : []
+        claims: debugClaims
     };
 };

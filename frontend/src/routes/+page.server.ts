@@ -6,12 +6,6 @@ export const load: PageServerLoad = async ({ locals, fetch }) => {
         throw redirect(302, '/login');
     }
 
-    const response = await fetch('http://localhost:3001/api/dashboard/stats', {
-        headers: {
-            'Authorization': `Bearer ${locals.jwt}`
-        }
-    });
-
     let stats = {
         drafts: 0,
         pending: 0,
@@ -20,8 +14,21 @@ export const load: PageServerLoad = async ({ locals, fetch }) => {
         totalAmount: 0
     };
 
-    if (response.ok) {
-        stats = await response.json();
+    try {
+        const response = await fetch('http://localhost:3001/api/dashboard/stats', {
+            headers: {
+                'Authorization': `Bearer ${locals.jwt}`
+            }
+        });
+
+        if (response.ok) {
+            const rawStats = await response.json();
+            stats = { ...stats, ...rawStats };
+        } else {
+            console.error('Fetch stats failed:', response.status);
+        }
+    } catch (error) {
+        console.error('Error in dashboard load:', error);
     }
 
     return {

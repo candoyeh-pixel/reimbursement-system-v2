@@ -1,64 +1,68 @@
 # Reimbursement System
 
-A full-stack reimbursement management system migrated to Next.js App Router, using Prisma for database management and Supabase for Authentication.
+A full-stack reimbursement management system with a Go (Fiber) backend and a SvelteKit frontend.
 
 ## Tech Stack
 
-- **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript
-- **Database**: PostgreSQL
-- **ORM**: Prisma
-- **Auth**: Supabase Auth (@supabase/ssr)
-- **Styling**: Vanilla CSS + Tailwind CSS 4 (PostCSS)
-- **Icons**: Lucide React
+- **Backend**: Go with the Fiber web framework
+- **Database**: SQLite
+- **ORM**: GORM
+- **Authentication**: JWT-based authentication
+- **Frontend**: SvelteKit
+- **Styling**: Tailwind CSS
 
 ## Features
 
-- **Personal Reimbursement**: Submit claims for travel, meals, and other expenses.
-- **Vendor Payment**: Request payments for registered vendors.
-- **Service Payment**: Submit labor service remuneration requests.
-- **Approval Workflow**: Multi-stage approval (Department Manager -> Finance).
-- **Vendor Management**: Request-based vendor addition and updates.
-- **Admin Tools**: User management with role-based permissions.
+- **User Management**: User registration and login.
+- **Role-Based Access Control**: Different roles for users (e.g., admin).
+- **Claim Management**: Create, view, and manage reimbursement claims.
+- **Vendor Management**: Manage vendors for payments.
 
 ## Getting Started
 
 ### Prerequisites
 
+- Go 1.18+
 - Node.js 20+
-- PostgreSQL database
-- Supabase project
 
 ### Setup
 
-1. **Clone the repository**
-2. **Install dependencies**:
-   ```bash
-   yarn install
-   ```
-3. **Configure environment variables**:
-   Copy `.env.example` to `.env` and fill in your database and Supabase credentials.
-4. **Initialize database**:
-   ```bash
-   yarn prisma generate
-   yarn prisma db push
-   yarn prisma:seed # If available in package.json
-   ```
-5. **Run the development server**:
-   ```bash
-   yarn dev
-   ```
+1.  **Clone the repository**
+
+2.  **Backend Setup**:
+    ```bash
+    cd backend
+    go mod tidy
+    export JWT_SECRET="your-super-secret-key"
+    go run main.go
+    ```
+    The backend will be running on `http://localhost:3000`.
+
+3.  **Frontend Setup**:
+    ```bash
+    cd frontend
+    npm install
+    npm run dev
+    ```
+    The frontend will be running on `http://localhost:5173`.
 
 ## Project Structure
 
-- `src/app`: Next.js App Router (Pages & API Routes)
-- `src/app/actions`: Server Actions for data mutations
-- `src/components`: UI components
-- `src/lib`: Shared library instances (Prisma, etc.)
-- `src/types`: TypeScript definitions
-- `prisma`: Database schema and migrations
-- `legacy-spa`: Older React application (for reference)
+- `backend`: Go backend application
+  - `main.go`: Application entry point
+  - `internal`: Internal packages
+    - `api`: API handlers
+    - `auth`: Authentication logic
+    - `database`: Database initialization and migrations
+    - `middleware`: HTTP middleware
+    - `models`: GORM data models
+    - `storage`: File storage logic
+- `frontend`: SvelteKit frontend application
+  - `src`: Frontend source code
+    - `routes`: SvelteKit routes
+    - `lib`: Library files
+- `scripts`: Various utility scripts
 
 ## Contributing
 
-Please follow the directory structure and use Server Actions for data mutations. Ensure type safety by running `yarn tsc --noEmit` before submitting changes.
+Please ensure that your code is formatted and that you follow the existing code style.

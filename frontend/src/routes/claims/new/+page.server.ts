@@ -12,6 +12,16 @@ export const load: PageServerLoad = async ({ locals, fetch }) => {
         }
     });
 
+    if (!response.ok) {
+        const text = await response.text();
+        console.error('Fetch vendors failed:', response.status, text);
+        return {
+            user: locals.user,
+            jwt: locals.jwt,
+            vendors: []
+        };
+    }
+
     const vendors = await response.json();
 
     return {

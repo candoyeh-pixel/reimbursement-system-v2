@@ -3,10 +3,8 @@ package database
 import (
 	"log"
 
-	"reimbursement-system/backend/internal/auth"
 	"reimbursement-system/backend/internal/models"
 
-	"github.com/google/uuid"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -45,25 +43,4 @@ func InitDB() {
 	}
 
 	log.Println("Database migrated successfully")
-
-	SeedUsers()
-}
-
-func SeedUsers() {
-	var count int64
-	DB.Model(&models.User{}).Count(&count)
-	if count == 0 {
-		passwordHash, _ := auth.HashPassword("admin123")
-		email := "admin@example.com"
-		admin := models.User{
-			ID:           uuid.New().String(),
-			Name:         "Admin",
-			Email:        &email,
-			PasswordHash: passwordHash,
-			RoleName:     "admin",
-			Permissions:  "admin,finance_audit",
-		}
-		DB.Create(&admin)
-		log.Println("Test user created: admin@example.com / admin123")
-	}
 }

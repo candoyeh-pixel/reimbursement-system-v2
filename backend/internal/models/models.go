@@ -52,15 +52,19 @@ type ClaimStatus string
 
 const (
 	ClaimStatusDraft                ClaimStatus = "draft"
-	ClaimStatusPendingApproval      ClaimStatus = "pending_approval"
-	ClaimStatusPendingFinance       ClaimStatus = "pending_finance"
-	ClaimStatusApproved             ClaimStatus = "approved"
-	ClaimStatusPaid                 ClaimStatus = "paid"
-	ClaimStatusPendingEvidence      ClaimStatus = "pending_evidence"
-	ClaimStatusPendingFinanceReview ClaimStatus = "pending_finance_review"
-	ClaimStatusCompleted            ClaimStatus = "completed"
-	ClaimStatusRejected             ClaimStatus = "rejected"
-	ClaimStatusCancelled            ClaimStatus = "cancelled"
+	ClaimStatusPendingManager       ClaimStatus = "pending_manager"        // 待主管審核
+	ClaimStatusPendingFinance       ClaimStatus = "pending_finance"        // 待財務審核
+	ClaimStatusPendingPayment       ClaimStatus = "pending_payment"        // 待付款
+	ClaimStatusPendingReceipt       ClaimStatus = "pending_receipt"        // 待補收據
+	ClaimStatusPendingFinanceReview ClaimStatus = "pending_finance_review" // 待財務複核
+	ClaimStatusCompleted            ClaimStatus = "completed"              // 已完成
+	ClaimStatusRejected             ClaimStatus = "rejected"               // 已退回
+	ClaimStatusCancelled            ClaimStatus = "cancelled"              // 已取消
+	// Legacy aliases
+	ClaimStatusPendingApproval ClaimStatus = "pending_manager"
+	ClaimStatusApproved        ClaimStatus = "pending_finance"
+	ClaimStatusPaid            ClaimStatus = "pending_payment"
+	ClaimStatusPendingEvidence ClaimStatus = "pending_receipt"
 )
 
 type ClaimType string
@@ -106,6 +110,7 @@ type ClaimItem struct {
 	Amount        float64   `json:"amount"`
 	InvoiceNumber *string   `json:"invoiceNumber"`
 	FileURL       *string   `json:"fileUrl"`
+	NoReceipt     bool      `gorm:"default:false" json:"noReceipt"`
 	Notes         *string   `json:"notes"`
 	CreatedAt     time.Time `json:"createdAt"`
 	UpdatedAt     time.Time `json:"updatedAt"`

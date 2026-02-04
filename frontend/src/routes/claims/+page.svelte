@@ -1,15 +1,31 @@
 <script lang="ts">
-    import { Plus, Search, Filter, ChevronRight } from "lucide-svelte";
+    import { Plus, Search, Filter, ChevronRight, Home } from "lucide-svelte";
+    import { onMount } from "svelte";
     let { data } = $props();
-    const claims = data.claims;
+
+    onMount(() => {
+        console.log("Client-side claims data:", data.claims);
+        if (!data.claims || data.claims.length === 0) {
+            console.warn("WARNING: data.claims is empty on the client!");
+        }
+    });
 
     function getStatusBadgeClass(status: string) {
         switch (status) {
             case "draft":
                 return "bg-gray-100 text-gray-600";
+            case "pending_manager":
             case "pending_approval":
                 return "bg-blue-100 text-blue-600";
-            case "approved":
+            case "pending_finance":
+                return "bg-indigo-100 text-indigo-600";
+            case "pending_payment":
+                return "bg-yellow-100 text-yellow-600";
+            case "pending_receipt":
+                return "bg-orange-100 text-orange-600";
+            case "pending_finance_review":
+                return "bg-purple-100 text-purple-600";
+            case "completed":
                 return "bg-green-100 text-green-600";
             case "rejected":
                 return "bg-red-100 text-red-600";
@@ -18,16 +34,73 @@
         }
     }
 
+    function getStatusLabel(status: string) {
+        switch (status) {
+            case "draft":
+                return "草稿";
+            case "pending_manager":
+            case "pending_approval":
+                return "待主管審核";
+            case "pending_finance":
+                return "待財務審核";
+            case "pending_payment":
+                return "待付款";
+            case "pending_receipt":
+                return "待補收據";
+            case "pending_finance_review":
+                return "待財務複核";
+            case "completed":
+                return "已完成";
+            case "rejected":
+                return "已退回";
+            default:
+                return status || "未知";
+        }
+    }
+
     function formatDate(dateStr: string) {
+        if (!dateStr) return "-";
         return new Date(dateStr).toLocaleDateString("zh-TW");
+    }
+
+    function getTypeName(type: string) {
+        switch (type) {
+            case "employee":
+                return "員工報銷";
+            case "vendor":
+                return "廠商請款";
+            case "service":
+                return "個人勞務";
+            case "general":
+                return "一般報支";
+            default:
+                return type || "未知";
+        }
     }
 </script>
 
 <div class="p-8">
+    <!-- DEBUG DUMP -->
+    <details class="text-[10px] text-gray-300 opacity-20 mb-2">
+        <summary>Debug Info</summary>
+        <pre>{JSON.stringify(data.claims, null, 2)}</pre>
+    </details>
+
     <div class="flex items-center justify-between mb-8">
-        <div>
-            <h1 class="text-3xl font-bold text-[#586e75]">請款項管理</h1>
-            <p class="text-[#93a1a1] mt-1">查看、搜尋及追蹤您的所有請款單</p>
+        <div class="flex items-center space-x-4">
+            <a
+                href="/"
+                class="p-2 text-[#93a1a1] hover:text-[#586e75] hover:bg-[#eee8d5] rounded-lg transition-colors"
+                title="返回首頁"
+            >
+                <Home size={24} />
+            </a>
+            <div>
+                <h1 class="text-3xl font-bold text-[#586e75]">請款項管理</h1>
+                <p class="text-[#93a1a1] mt-1">
+                    查看、搜尋及追蹤您的所有請款單
+                </p>
+            </div>
         </div>
         <a
             href="/claims/new"
@@ -79,7 +152,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#eee8d5]">
-                    {#each claims as claim}
+                    {#each data.claims as claim}
                         <tr
                             class="hover:bg-[#fdf6e3]/20 transition-colors group"
                         >
@@ -90,33 +163,31 @@
                                 <span
                                     class="px-2 py-1 bg-[#eee8d5] rounded text-xs"
                                 >
-                                    {claim.type === "general"
-                                        ? "一般報支"
-                                        : "勞務報酬"}
+                                    {getTypeName(claim.type)}
                                 </span>
                             </td>
                             <td
                                 class="px-6 py-4 text-sm font-medium text-[#586e75]"
                             >
-                                {claim.payee}
+                                {claim.payee || "-"}
                             </td>
                             <td
                                 class="px-6 py-4 text-sm text-[#93a1a1] max-w-xs truncate"
                             >
-                                {claim.description}
+                                {claim.description || "-"}
                             </td>
                             <td
                                 class="px-6 py-4 text-sm font-bold text-[#586e75]"
                             >
-                                ${claim.amount.toLocaleString()}
+                                ${(claim.amount ?? 0).toLocaleString()}
                             </td>
                             <td class="px-6 py-4">
                                 <span
                                     class="px-3 py-1 rounded-full text-xs font-semibold {getStatusBadgeClass(
-                                        claim.status,
+                                        claim.status ?? 'draft',
                                     )}"
                                 >
-                                    {claim.status}
+                                    {getStatusLabel(claim.status)}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-right">
@@ -130,7 +201,7 @@
                             </td>
                         </tr>
                     {/each}
-                    {#if claims.length === 0}
+                    {#if data.claims.length === 0}
                         <tr>
                             <td
                                 colspan="7"

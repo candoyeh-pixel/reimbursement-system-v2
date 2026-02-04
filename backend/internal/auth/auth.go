@@ -9,12 +9,12 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var jwtKey = []byte(os.Getenv("JWT_SECRET"))
-
-func init() {
-	if len(jwtKey) == 0 {
-		jwtKey = []byte("super-secret-key-change-me")
+func getJWTKey() []byte {
+	key := []byte(os.Getenv("JWT_SECRET"))
+	if len(key) == 0 {
+		panic("JWT_SECRET environment variable not set")
 	}
+	return key
 }
 
 type Claims struct {
@@ -46,7 +46,7 @@ func GenerateJWT(userId, email, role string) (string, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(jwtKey)
+	return token.SignedString(getJWTKey())
 }
 
 func GetExpirationTime() time.Time {
@@ -56,7 +56,7 @@ func GetExpirationTime() time.Time {
 func ValidateJWT(tokenString string) (*Claims, error) {
 	claims := &Claims{}
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
-		return jwtKey, nil
+		return getJWTKey(), nil
 	})
 
 	if err != nil {
